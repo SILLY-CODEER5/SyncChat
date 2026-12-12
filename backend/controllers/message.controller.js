@@ -1,4 +1,5 @@
 import Message from "../models/Message.model.js";
+import { getIO } from "../socket/socket.js";
 
 // @desc    Get conversation history between logged-in user and another user
 // @route   GET /api/messages/:id
@@ -32,6 +33,10 @@ const sendMessage = async (req, res) => {
       roomId,
       text: text.trim(),
     });
+    const io = getIO();
+    if (io) {
+      io.to(roomId).emit("receive_message", newMessage);
+    }
     res.status(201).json(newMessage);
   } catch (err) {
     console.error("sendMessage error:", err);
