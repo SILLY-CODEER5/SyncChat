@@ -123,3 +123,20 @@ export const initSocket = (httpServer) => {
  * Returns the initialized Socket.io server instance, if available.
  */
 export const getIO = () => ioInstance;
+
+/**
+ * Returns the array of currently connected (online) user IDs.
+ */
+export const getOnlineUserIds = () => Array.from(userSocketMap.keys());
+
+/**
+ * Emits an event to all active sockets belonging to a specific user.
+ */
+export const emitToUser = (userId, event, payload) => {
+  if (!ioInstance) return;
+  const sockets = userSocketMap.get(userId?.toString());
+  if (!sockets) return;
+  for (const socketId of sockets) {
+    ioInstance.to(socketId).emit(event, payload);
+  }
+};
